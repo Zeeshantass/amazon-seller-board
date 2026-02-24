@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  uploads   Upload[]
+}
+
+model Upload {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  createdAt DateTime @default(now())
+  filename  String
+  reportType String
+}
+
+model Product {
+  id        Int       @id @default(autoincrement())
+  asin      String?
+  sku       String?
+  title     String?
+  orders    Order[]
+  returns   Return[]
+}
+
+model Order {
+  id            Int       @id @default(autoincrement())
+  amazonOrderId String
+  product       Product?  @relation(fields: [productId], references: [id])
+  productId     Int?
+  orderDate     DateTime
+  units         Int
+  itemPrice     Float
+  shipping      Float
+  tax           Float
+  totalRevenue  Float
+  fees          Fee[]
+  returns       Return[]
+
+  @@unique([amazonOrderId, productId])
+}
+
+model Fee {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  type      String
+  amount    Float
+}
+
+model Return {
+  id            Int       @id @default(autoincrement())
+  order         Order?    @relation(fields: [orderId], references: [id])
+  orderId       Int?
+  product       Product?  @relation(fields: [productId], references: [id])
+  productId     Int?
+  returnDate    DateTime
+  reason        String?
+  refundedAmount Float
+}
+
+model DailySummary {
+  id           Int      @id @default(autoincrement())
+  date         DateTime @unique
+  totalRevenue Float
+  totalFees    Float
+  totalProfit  Float
+  unitsSold    Int
+  returnsCount Int
+}
